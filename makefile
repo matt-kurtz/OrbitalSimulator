@@ -1,7 +1,7 @@
 CXX = g++
 CXXFLAGS = -Iinclude -Wall
 
-SRC = src/test.cpp src/Vector2D.cpp src/body.cpp
+SRC = src/test.cpp src/Vector2D.cpp src/body.cpp src/integrator.cpp src/orbitutils.cpp
 OBJ = $(SRC:.cpp=.o)
 
 TARGET = simulator

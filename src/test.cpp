@@ -7,13 +7,38 @@
 #include <iostream>
 #include "Vector2D.h"
 #include "Body.h"
+#include "Integrator.h"
+#include "OrbitUtils.h"
+
+
 
 int test_vectors();
 int test_gravitational_acceleration();
-
+int test_integrator();
 
 int main() {
-    test_gravitational_acceleration();
+    test_integrator();
+    return 0;
+}
+
+int test_integrator() {
+    Body satellite{1000.0f, {6.371e6f + 400e3f, 0}, {0, 0}};
+    Body planet{5.97e24f, {0, 0}, {0, 0}};
+    float G = 6.67430e-11f;
+    float dt = 1.0f;
+    
+    // Now, we need to calculate tangential velocity so we can get an orbit. Explanation in OrbitUtils.cpp
+    satellite.vel = circularOrbitVelocity(planet, satellite.pos, true, G);
+
+    for (int i = 0; i < 1000; i++) {
+        eulerStep(satellite, planet, G, dt);
+        std::cout << "t=" << i*dt << "s: ";
+        printVector(satellite.pos);
+        //Vector2D r = satellite.pos - planet.pos;
+        //std::cout << "r = " << r.norm() << std::endl;
+    }
+    std::cout << "End position of satellite: ";
+    printVector(satellite.pos);    
     return 0;
 }
 
