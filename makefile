@@ -1,18 +1,44 @@
 CXX = g++
-CXXFLAGS = -Iinclude -Wall
+CXXFLAGS = -Iinclude -Wall -std=c++17
 
-SRC = src/test.cpp src/Vector2D.cpp src/body.cpp src/integrator.cpp src/orbitutils.cpp
-OBJ = $(SRC:.cpp=.o)
+# Detect OS
+UNAME_S := $(shell uname -s)
 
-TARGET = simulator
+# SFML paths per OS
+ifeq ($(UNAME_S),Darwin)  # macOS
+    SFML_INCLUDE = -I/opt/homebrew/include
+    SFML_LIB = -L/opt/homebrew/lib -lsfml-graphics -lsfml-window -lsfml-system
+else ifeq ($(UNAME_S),Linux)  # Linux
+    SFML_INCLUDE =
+    SFML_LIB = -lsfml-graphics -lsfml-window -lsfml-system
+else ifneq (,$(findstring MINGW,$(UNAME_S)))  # Windows (MinGW)
+    SFML_INCLUDE = -IC:/Path/To/SFML/include
+    SFML_LIB = -LC:/Path/To/SFML/lib -lsfml-graphics -lsfml-window -lsfml-system
+endif
 
-all: $(TARGET)
+# Add SFML include to compiler flags
+CXXFLAGS += $(SFML_INCLUDE)
+LDFLAGS = $(SFML_LIB)
 
-$(TARGET): $(OBJ)
-	$(CXX) $(CXXFLAGS) -o $@ $(OBJ)
+# Shared source files
+SRCS = src/Vector2D.cpp src/body.cpp src/integrator.cpp src/orbitutils.cpp
+OBJS = $(SRCS:.cpp=.o)
 
+# Default target
+all: test
+
+# Test executable
+test: $(OBJS) src/test.cpp
+	$(CXX) $(CXXFLAGS) $(OBJS) src/test.cpp -o test
+
+# Graphics executable (SFML)
+graphics: $(OBJS) src/Graphics.cpp
+	$(CXX) $(CXXFLAGS) $(OBJS) src/Graphics.cpp -o graphics $(LDFLAGS)
+
+# Generic object compilation
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+# Clean all objects and executables
 clean:
-	rm -f $(OBJ) $(TARGET)
+	rm -f $(OBJS) test graphics
