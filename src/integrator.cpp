@@ -21,11 +21,26 @@ void eulerStep(Body& satellite, const Body& planet, float G, float dt) {
 }
 
 void eulerStepMultipleBodies(std::vector<Body> &bodies, const Body& still, float G, float dt) {
+    
     for (auto& element: bodies) {
+        Vector2D total_acc{0.0f, 0.0f};
+        for (const auto& other: bodies) {
+            if (&element != &other) {
+                total_acc = total_acc + gravitationalAcceleration(element, other, 1.0f); // NOTE: fix += operator for Vector2D
+                // G_Small to have the planets pull on each other
+            }
+        }
+        total_acc = total_acc + gravitationalAcceleration(element, still, G);
+
+        element.vel = element.vel + total_acc * dt;
+        element.pos = element.pos + element.vel * dt;
+    }
+    
+    /*for (auto& element: bodies) {
         Vector2D acc = gravitationalAcceleration(element, still, G);
 
         element.vel = element.vel + acc * dt;
 
         element.pos = element.pos + element.vel * dt;
-    }
+    } */
 }

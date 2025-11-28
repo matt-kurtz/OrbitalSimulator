@@ -27,7 +27,7 @@ int main()
      
     // insert starting data for 
     for (int i = 0; i < num_of_bodies; i++) {
-        float randVel = -1.0f + static_cast<float>(rand() % 2000) / 1000.0f; // rand velocity to make it not uniform in the beginning
+        //float randVel = -1.0f + static_cast<float>(rand() % 2000) / 1000.0f; // rand velocity to make it not uniform in the beginning
         Body satellite;
         satellite.mass = i * 20.0f + 1.0f; // avoid 0 mass with the 1.0f
         satellite.vel.x = 0;
