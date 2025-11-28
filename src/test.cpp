@@ -10,86 +10,55 @@
 #include "Integrator.h"
 #include "OrbitUtils.h"
 
+int test_vector_init();
 
-
-int test_vectors();
-int test_gravitational_acceleration();
-int test_integrator();
+void euler_step_works();
 
 int main() {
-    test_integrator();
+
+    euler_step_works();
+
     return 0;
 }
 
-int test_integrator() {
-    Body satellite{1000.0f, {6.371e6f + 400e3f, 0}, {0, 0}};
-    Body planet{5.97e24f, {0, 0}, {0, 0}};
-    float G = 6.67430e-11f;
-    float dt = 1.0f;
-    
-    // Now, we need to calculate tangential velocity so we can get an orbit. Explanation in OrbitUtils.cpp
-    satellite.vel = circularOrbitVelocity(planet, satellite.pos, true, G);
 
-    for (int i = 0; i < 1000; i++) {
-        eulerStep(satellite, planet, G, dt);
-        std::cout << "t=" << i*dt << "s: ";
-        printVector(satellite.pos);
-        //Vector2D r = satellite.pos - planet.pos;
-        //std::cout << "r = " << r.norm() << std::endl;
+void euler_step_works() {
+    Body sun{1000.f, {300, 600}, {0, 0}};
+    std::vector<Body> bodies;
+    for (int i = 0; i < 5; i++) {
+        Body satellite;
+        satellite.mass = i*20.0f;
+        satellite.vel.x = 0;
+        if (i % 2 != 0) { satellite.vel.y = i*1.5f; } else { satellite.vel.y = i*-1.5f; }
+        satellite.pos.x = 0 + i*10;
+        satellite.pos.y = 300.0f;
+        bodies.push_back(satellite);
     }
-    std::cout << "End position of satellite: ";
-    printVector(satellite.pos);    
-    return 0;
+    for (int i = 0; i < 5; i++) {
+        eulerStepMultipleBodies(bodies, sun, 1000.0f, 1.0f);
+        for (auto& element: bodies) {
+            //eulerStep(element, sun, 6.66e-11, 1.0f);
+            std::cout << "x: " << element.pos.x << "\t y: " << element.pos.y << std::endl;
+        }
+    }
 }
 
-int test_gravitational_acceleration() {
-    Body satellite{1000.0f, {6.371e6f, 0.0f}, {0.0f, 0.0f}}; // mass, pos, vel
-    Body planet{5.97e24f, {0.0f, 0.0f}, {0.0f, 0.0f}}; // mass, pos, vel
-    float G = 6.67430e-11f;
 
-    Vector2D acc = gravitationalAcceleration(satellite, planet, G);
-    std::cout << "Gravitation acceleration acting on satellite: ";
-    printVector(acc);
-    return 0;
-}
-
-int test_vectors() {
-    Vector2D test;
-    test.x = 15.5555555;
-    test.y = 16.0;
-
-    Vector2D normalized_test = test.normalized();
-    printVector(normalized_test);
-
-    // Now, test Vector operations
-    Vector2D v1{1, 2};
-    Vector2D v2{3, 4};
-
-    // Addition
-    Vector2D v3 = v1 + v2;
-    printVector(v3);
-
-    // Subtraction
-    Vector2D v4 = v1 - v2;
-    printVector(v4);
-
-    // Mulitiplication by Scalar
-    Vector2D v5 = v1 * 5;
-    printVector(v5);
-
-    // Division by Scalar
-    Vector2D v6 = v1 / 5;
-    printVector(v6);
-
-    // Normalizing by 0
-    Vector2D v0{0, 0};
-    Vector2D safe = v0.normalized();
-    printVector(safe);
-
-    // Division by zero test?
-    Vector2D v7 = v1 / 0.00;
-    printVector(v7);
+int test_vector_init() {
+    std::cout << "Hello, world di nuovo" << std::endl;
+    std::vector<Body> bodies;
+    for (int i = 0; i < 5; i++) {
+        Body temp;
+        temp.mass = i*1000.0f;
+        temp.pos.x = i;
+        temp.pos.y = i;
+        temp.vel.x = i+100;
+        temp.vel.y = i+100;
+        bodies.push_back(temp);
+    }
+    for (const auto& element: bodies) {
+        std::cout << element.mass << std::endl;
+    }
 
     return 0;
-
 }

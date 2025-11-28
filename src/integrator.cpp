@@ -19,3 +19,13 @@ void eulerStep(Body& satellite, const Body& planet, float G, float dt) {
     // 3. Update position (calculate p_new)
     satellite.pos = satellite.pos + satellite.vel * dt;
 }
+
+void eulerStepMultipleBodies(std::vector<Body> &bodies, const Body& still, float G, float dt) {
+    for (auto& element: bodies) {
+        Vector2D acc = gravitationalAcceleration(element, still, G);
+
+        element.vel = element.vel + acc * dt;
+
+        element.pos = element.pos + element.vel * dt;
+    }
+}
