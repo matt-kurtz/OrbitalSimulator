@@ -35,6 +35,9 @@ test: $(OBJS) src/test.cpp
 graphics: $(OBJS) src/Graphics.cpp
 	$(CXX) $(CXXFLAGS) $(OBJS) src/Graphics.cpp -o graphics $(LDFLAGS)
 
+graphics_rk: $(OBJS) src/graphics_rk4_test.cpp
+	$(CXX) $(CXXFLAGS) $(OBJS) src/graphics_rk4_test.cpp -o graphics_rk $(LDFLAGS)
+
 # Generic object compilation
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@

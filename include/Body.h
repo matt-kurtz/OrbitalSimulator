@@ -9,3 +9,4 @@ struct Body {
 };
 
 Vector2D gravitationalAcceleration(const Body& satellite, const Body& planet, float G);
+Vector2D gravitationalAccelerationSmall(const Body& b1, const Body& b2, float G_small); // used for 3-body

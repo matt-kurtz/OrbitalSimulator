@@ -28,3 +28,15 @@ Vector2D gravitationalAcceleration(const Body& satellite, const Body& planet, fl
     Vector2D r_hat = r.normalized();
     return r_hat * (-G * planet.mass / (distance * distance));
 }
+
+// New function for small-body gravitational interaction
+Vector2D gravitationalAccelerationSmall(const Body& b1, const Body& b2, float G_small) {
+    // Compute displacement vector
+    Vector2D r = b1.pos - b2.pos;
+    float distance = r.norm();
+
+    if (distance == 0.0f) return {0.0f, 0.0f};  // avoid singularity
+
+    Vector2D r_hat = r.normalized();
+    return r_hat * (-G_small * b2.mass / (distance * distance));
+}
